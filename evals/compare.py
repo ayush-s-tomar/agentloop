@@ -159,6 +159,12 @@ def main():
             row["error"] = str(exc)[:200]
         print("    ", {k: v for k, v in row.items() if k != "topic"}, flush=True)
         rows.append(row)
+        (Path(__file__).resolve().parent / (Path(args.out).stem + ".partial.json")).write_text(
+            json.dumps({"runs": rows}, indent=2), encoding="utf-8")
+        _err = str(row.get("error", "")).lower()
+        if any(s in _err for s in ("tokens per day", "tpd", "connection error", "nameresolution", "max retries")):
+            print("Stopping early (daily quota or network). Partial results saved.", flush=True)
+            break
         time.sleep(args.pause)
 
     summary = summarise(rows)
