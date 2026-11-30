@@ -125,6 +125,7 @@ def main():
     ap.add_argument("--pause", type=float, default=15.0)
     ap.add_argument("--repeats", type=int, default=1, help="runs per topic")
     ap.add_argument("--mode", choices=("deep", "quick"), default="deep", help="agent mode")
+    ap.add_argument("--out", default="compare_results.json", help="results file name inside evals/")
     ap.add_argument("--cache", action="store_true", help="cache search results on disk (timings then invalid)")
     args = ap.parse_args()
     os.environ["AL_MODE"] = args.mode
@@ -161,8 +162,17 @@ def main():
         time.sleep(args.pause)
 
     summary = summarise(rows)
-    out = Path(__file__).resolve().parent / "compare_results.json"
-    out.write_text(json.dumps({"summary": summary, "runs": rows}, indent=2), encoding="utf-8")
+    out = Path(__file__).resolve().parent / Path(args.out).name
+    try:
+        import subprocess
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                                cwd=str(Path(__file__).resolve().parent.parent)).stdout.strip()
+    except Exception:
+        commit = ""
+    meta = {"mode": args.mode, "repeats": args.repeats, "topics": args.n, "cache": bool(args.cache),
+            "tavily_depth": os.environ.get("TAVILY_DEPTH", "advanced"),
+            "fetch_pages": os.environ.get("FETCH_PAGES", "1"), "commit": commit}
+    out.write_text(json.dumps({"meta": meta, "summary": summary, "runs": rows}, indent=2), encoding="utf-8")
     print("\nSUMMARY")
     print(json.dumps(summary, indent=2))
 
