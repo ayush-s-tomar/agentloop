@@ -277,7 +277,8 @@
     <button class="theme-btn" id="themeBtn">Light theme</button>
     <div class="sidebar-footer">
       Backend: LangGraph &middot; Groq &middot; Tavily &middot; SQLite<br>
-      <a href="https://github.com/ayush-s-tomar/agentloop" target="_blank" rel="noopener">View source on GitHub</a>
+      <a href="https://github.com/ayush-s-tomar/agentloop" target="_blank" rel="noopener">View source on GitHub</a><br>
+      <a href="https://github.com/ayush-s-tomar/agentloop/issues/new?title=Feedback%3A%20&body=What%20did%20you%20research%3F%0AWhat%20worked%3F%0AWhat%20was%20wrong%20or%20missing%3F" target="_blank" rel="noopener">Send feedback</a>
     </div>
   </aside>
 
@@ -290,13 +291,13 @@
       </div>
       <h1>AgentLoop</h1>
     </div>
-    <p class="tagline">A multi-step research agent that plans, searches, reflects, and writes a sourced report.</p>
+    <p class="tagline">A multi-step research agent that plans, searches, reflects, and writes a sourced report. Built for quick briefs on regulation and markets, such as what a new rule means for a small company.</p>
     <p class="note">Hosted on a free tier -- first load after idle can take up to a minute to spin up.</p>
 
     <div class="error-box" id="errorBox"></div>
 
     <div class="input-row">
-      <input id="topic" type="text" maxlength="200" placeholder="e.g. impact of the EU AI Act on startups" />
+      <input id="topic" type="text" maxlength="200" placeholder="e.g. what the EU AI Act requires of a 10-person startup" />
       <select id="mode" title="Quick: at most 2 sub-questions, no reflection step">
         <option value="deep">Deep</option>
         <option value="quick">Quick</option>
