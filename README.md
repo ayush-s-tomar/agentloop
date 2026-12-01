@@ -271,6 +271,10 @@ Reproduce with `python evals/run_eval.py --n 10` (spends API quota).
 
 ---
 
+**Final comparison (5 topics x 2 runs, `evals/compare_final.json`).** AgentLoop 11.3 +/- 0.5 vs baseline 11.4 +/- 0.7 out of 15; support 2.30 vs 2.50; wins/ties/losses 1/7/2. The loop ties the baseline on judged quality. See `docs/WRITEUP.md`.
+
+---
+
 ## Known limitations
 
 - **Ephemeral memory on Render's free tier** — the SQLite long-term memory resets on redeploy/restart, since the filesystem isn't persistent. Long-term memory works correctly within a session/uptime window, but won't survive a cold restart. Swapping in a hosted Postgres (e.g. Supabase) fixes this — see [What I'd add next](#what-id-add-next).
@@ -284,13 +288,11 @@ Reproduce with `python evals/run_eval.py --n 10` (spends API quota).
 
 ## What I'd add next
 
-- Vector-based memory recall (pgvector / Chroma) instead of keyword overlap
-- A second tool (calculator, doc retrieval) to show the agent choosing *between* tools
-- Token-level streaming within each node for fully real-time output
-- LLM-as-judge rubric on top of the existing eval harness, to score answer quality (not just figure grounding)
-- Persistent (non-ephemeral) memory backend for the hosted deployment
-- Source-credibility ranking before the agent reads results (domain trust scoring, as [StartupScope](https://github.com/ayush-s-tomar/startupscope) does), so primary sources like BLS outrank secondary blogs
-
+- Claim-level grounding against fetched web pages, not only the agent's notes
+- Human-labelled quality scores to check the LLM judge
+- A measured Quick mode and fetch_page A/B
+- Authentication and verified persistent history
+- Outside user testing (see `docs/USER_TESTING.md`)
 ---
 
 ## License
