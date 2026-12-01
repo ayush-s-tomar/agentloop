@@ -1,0 +1,226 @@
+{
+  "meta": {
+    "mode": "deep",
+    "repeats": 2,
+    "topics": 5,
+    "cache": true,
+    "tavily_depth": "advanced",
+    "fetch_pages": "1",
+    "commit": "e73a7aa"
+  },
+  "summary": {
+    "runs": 10,
+    "judged": 10,
+    "agent_mean": {
+      "relevance": 5,
+      "completeness": 4,
+      "support": 2.3
+    },
+    "baseline_mean": {
+      "relevance": 4.9,
+      "completeness": 4,
+      "support": 2.5
+    },
+    "agent_total_mean": 11.3,
+    "baseline_total_mean": 11.4,
+    "agent_total_stdev": 0.46,
+    "baseline_total_stdev": 0.66,
+    "agent_wins": 1,
+    "ties": 7,
+    "baseline_wins": 2,
+    "median_seconds_agent": 44.0,
+    "median_seconds_baseline": 14.1
+  },
+  "runs": [
+    {
+      "topic": "How the EU AI Act affects startups",
+      "repeat": 1,
+      "agent_seconds": 44.5,
+      "agent_search_failures": 0,
+      "agent_missing_figures": 0,
+      "base_seconds": 6.3,
+      "base_missing_figures": 0,
+      "agent_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 2
+      },
+      "base_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 2
+      }
+    },
+    {
+      "topic": "How the EU AI Act affects startups",
+      "repeat": 2,
+      "agent_seconds": 30.6,
+      "agent_search_failures": 0,
+      "agent_missing_figures": 3,
+      "base_seconds": 18.0,
+      "base_missing_figures": 0,
+      "agent_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 3
+      },
+      "base_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 3
+      }
+    },
+    {
+      "topic": "Current state of solid-state EV batteries",
+      "repeat": 1,
+      "agent_seconds": 41.2,
+      "agent_search_failures": 0,
+      "agent_missing_figures": 5,
+      "base_seconds": 4.5,
+      "base_missing_figures": 0,
+      "agent_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 2
+      },
+      "base_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 2
+      }
+    },
+    {
+      "topic": "Current state of solid-state EV batteries",
+      "repeat": 2,
+      "agent_seconds": 26.3,
+      "agent_search_failures": 0,
+      "agent_missing_figures": 0,
+      "base_seconds": 20.7,
+      "base_missing_figures": 0,
+      "agent_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 3
+      },
+      "base_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 3
+      }
+    },
+    {
+      "topic": "Impact of AI agents on software engineering jobs",
+      "repeat": 1,
+      "agent_seconds": 50.3,
+      "agent_search_failures": 0,
+      "agent_missing_figures": 0,
+      "base_seconds": 13.6,
+      "base_missing_figures": 0,
+      "agent_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 2
+      },
+      "base_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 2
+      }
+    },
+    {
+      "topic": "Impact of AI agents on software engineering jobs",
+      "repeat": 2,
+      "agent_seconds": 39.5,
+      "agent_search_failures": 0,
+      "agent_missing_figures": 0,
+      "base_seconds": 4.8,
+      "base_missing_figures": 0,
+      "agent_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 2
+      },
+      "base_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 3
+      }
+    },
+    {
+      "topic": "State of nuclear fusion energy research",
+      "repeat": 1,
+      "agent_seconds": 43.5,
+      "agent_search_failures": 0,
+      "agent_missing_figures": 1,
+      "base_seconds": 18.3,
+      "base_missing_figures": 0,
+      "agent_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 3
+      },
+      "base_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 3
+      }
+    },
+    {
+      "topic": "State of nuclear fusion energy research",
+      "repeat": 2,
+      "agent_seconds": 46.9,
+      "agent_search_failures": 0,
+      "agent_missing_figures": 0,
+      "base_seconds": 13.3,
+      "base_missing_figures": 1,
+      "agent_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 2
+      },
+      "base_scores": {
+        "relevance": 4,
+        "completeness": 4,
+        "support": 2
+      }
+    },
+    {
+      "topic": "How GLP-1 drugs are changing the food industry",
+      "repeat": 1,
+      "agent_seconds": 44.5,
+      "agent_search_failures": 0,
+      "agent_missing_figures": 0,
+      "base_seconds": 14.5,
+      "base_missing_figures": 0,
+      "agent_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 2
+      },
+      "base_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 2
+      }
+    },
+    {
+      "topic": "How GLP-1 drugs are changing the food industry",
+      "repeat": 2,
+      "agent_seconds": 52.9,
+      "agent_search_failures": 0,
+      "agent_missing_figures": 0,
+      "base_seconds": 24.0,
+      "base_missing_figures": 1,
+      "agent_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 2
+      },
+      "base_scores": {
+        "relevance": 5,
+        "completeness": 4,
+        "support": 3
+      }
+    }
+  ]
+}
