@@ -471,6 +471,8 @@ function groundingNote(){
            : " - all " + g.checked + " figures found in research notes";
 }
 var currentSessionId = null, justRan = false, currentNotes = [], currentClaims = {};
+var currentJobId = null, runFinished = false, needResume = false, streamFailed = false, resumeTries = 0;
+function clearJob(){ try{ sessionStorage.removeItem("al-job"); }catch(e){} }
 var researchLines = [];
 var runStart = 0, runTimer = null, gotEvent = false;
 function resetLoop(){
@@ -774,6 +776,7 @@ document.getElementById("runBtn").onclick = function(){
   document.getElementById("loop").classList.add("active");
   gotEvent = false;
   runStart = Date.now();
+  runFinished = false; resumeTries = 0; needResume = false; streamFailed = false; currentJobId = null;
   document.getElementById("emptyHint").style.display = "none";
   const runMeta = document.getElementById("runMeta");
   runMeta.textContent = "Starting...";
@@ -785,17 +788,23 @@ document.getElementById("runBtn").onclick = function(){
       : "Running... " + sec + "s";
   }, 1000);
 
-  apiFetch("/api/run", {
+  runStream(topic, false);
+};
+
+function runStream(topic, resume){
+  const runBtn = document.getElementById("runBtn");
+  const errorBox = document.getElementById("errorBox");
+  (resume && currentJobId ? apiFetch("/api/runs/" + currentJobId + "/stream?after=0") : apiFetch("/api/run", {
     method:"POST",
     headers:{"Content-Type":"application/json"},
     body: JSON.stringify({topic:topic, mode:document.getElementById("mode").value})
-  }).then(function(res){
+  })).then(function(res){
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
     function pump(){
       return reader.read().then(function(result){
-        if(result.done) return;
+        if(result.done){ if(!runFinished) needResume = true; return; }
         buffer += decoder.decode(result.value, {stream:true});
         const events = buffer.split("\n\n");
         buffer = events.pop();
@@ -807,7 +816,12 @@ document.getElementById("runBtn").onclick = function(){
             if(l.indexOf("data: ") === 0) data = l.slice(6);
           });
           const payload = JSON.parse(data);
-          if(eventType === "node"){
+          if(eventType === "job"){
+            currentJobId = payload.id;
+            currentTopic = payload.topic || currentTopic;
+            gotEvent = true;
+            try{ sessionStorage.setItem("al-job", payload.id); }catch(e){}
+          } else if(eventType === "node"){
             gotEvent = true;
             setNodeActive(payload.node);
             if(payload.node === "planner" && payload.plan){
@@ -829,6 +843,7 @@ document.getElementById("runBtn").onclick = function(){
             }
             setNodeDone(payload.node);
           } else if(eventType === "done"){
+            runFinished = true; clearJob();
             if(runTimer){ clearInterval(runTimer); runTimer = null; }
             if(currentReportRaw){
               showReport(currentTopic, currentReportRaw, currentSources);
@@ -838,6 +853,7 @@ document.getElementById("runBtn").onclick = function(){
             justRan = true;
             loadSessions();
           } else if(eventType === "error"){
+            runFinished = true; clearJob();
             errorBox.textContent = payload.message || "Something went wrong.";
             errorBox.classList.add("visible");
           }
@@ -847,9 +863,19 @@ document.getElementById("runBtn").onclick = function(){
     }
     return pump();
   }).catch(function(e){
+    if(currentJobId && !runFinished && resumeTries < 5){ streamFailed = true; return; }
     errorBox.textContent = "Connection lost. Please try again.";
     errorBox.classList.add("visible");
   }).finally(function(){
+    if(!runFinished && currentJobId && resumeTries < 5 && (needResume || streamFailed)){
+      resumeTries++; needResume = false; streamFailed = false;
+      setTimeout(function(){ resetLoop(); runStream(currentTopic, true); }, 1500 * resumeTries);
+      return;
+    }
+    if(!runFinished && (needResume || streamFailed)){
+      errorBox.textContent = "Connection lost. The run may still be finishing on the server; reload the page to reconnect.";
+      errorBox.classList.add("visible");
+    }
     runBtn.disabled = false;
     if(runTimer){ clearInterval(runTimer); runTimer = null; }
   });
@@ -921,6 +947,25 @@ document.getElementById("linkBtn").onclick = function(){
       showReport(full.topic, full.report, srcs);
     }
   }).catch(function(){});
+})();
+
+(function(){
+  let id = null;
+  try{ id = sessionStorage.getItem("al-job"); }catch(e){}
+  if(!id) return;
+  currentJobId = id;
+  runFinished = false; resumeTries = 0;
+  document.getElementById("runBtn").disabled = true;
+  document.getElementById("emptyHint").style.display = "none";
+  document.getElementById("loop").classList.add("active");
+  runStart = Date.now();
+  gotEvent = true;
+  document.getElementById("runMeta").textContent = "Reconnecting to your run...";
+  runTimer = setInterval(function(){
+    document.getElementById("runMeta").textContent = "Running... " + Math.round((Date.now() - runStart) / 1000) + "s";
+  }, 1000);
+  resetLoop();
+  runStream("", true);
 })();
 
 loadSessions();

@@ -182,6 +182,10 @@ The UI has a Deep/Quick selector (API field `mode`, default `deep`). Quick plans
 
 Each report has a thumbs up/down (one vote per saved session, scoped to the browser ID). `GET /api/feedback_summary` returns counts only. Votes live in SQLite and reset when the instance restarts, so they are a rough signal, not an evaluation.
 
+## Resumable runs
+
+A run executes in a background thread and its events are kept in memory, so a dropped connection or a page reload reconnects and replays the trace (`GET /api/runs/{id}/stream`, scoped to the browser ID). State is per instance and lost on restart, jobs are kept for 30 minutes, closing the tab does not stop the run, and one run executes at a time per instance (`JOB_MAX_ACTIVE`, default 1) with up to `JOB_MAX_PENDING` (default 5) waiting.
+
 ## Telemetry
 
 `GET /api/stats` returns aggregates over the last 200 runs on the current instance: median and p90 seconds, mean questions, web searches and tokens, failed steps, skipped duplicates, model fallbacks, unsupported figures, and an upper bound on Tavily credits. It holds numbers only (no topics or user ids) and resets on restart.
