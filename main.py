@@ -16,8 +16,6 @@ Deploy:
 """
 
 import asyncio
-import asyncio
-import asyncio
 import json
 import logging
 import os
@@ -35,8 +33,6 @@ from agent.graph import run as agent_run
 from memory import feedback
 from memory import store
 from agent import llm as _llm
-from agent import jobs
-from agent import jobs
 from agent import jobs
 from agent import telemetry
 
@@ -92,118 +88,6 @@ class RunRequest(BaseModel):
 
 def _sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data)}\n\n"
-
-
-_SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
-
-
-def _produce(topic, owner, mode):
-    """Yield (event, data) for one run; executed in a worker thread."""
-    try:
-        run_t0 = time.time()
-        fb0 = _llm.fallback_count()
-        acc = telemetry.new_acc()
-        for node_name, snapshot in agent_run(topic, owner, mode):
-            telemetry.observe(acc, node_name, snapshot)
-            payload = {"node": node_name}
-            if node_name == "planner":
-                payload["plan"] = snapshot.get("plan", [])
-            elif node_name == "research":
-                trace = snapshot.get("trace", [])
-                if trace:
-                    payload["message"] = trace[-1]["message"]
-            elif node_name == "reflect":
-                payload["decision"] = snapshot.get("decision", "")
-            elif node_name == "synthesize":
-                payload["report"] = snapshot.get("final_report", "")
-                payload["sources"] = snapshot.get("all_sources", [])
-                payload["grounding"] = snapshot.get("grounding", {})
-                payload["notes"] = snapshot.get("trail", [])
-                payload["claims"] = snapshot.get("claims", {})
-            yield "node", payload
-        telemetry.record_run(acc, time.time() - run_t0, _llm.fallback_count() - fb0)
-        yield "done", {}
-    except Exception as exc:
-        log.error("Agent run failed: %s", exc, exc_info=True)
-        telemetry.record_error()
-        yield "error", {"message": "An error occurred during research. Please try again in a moment."}
-
-
-def _error_stream(message):
-    async def gen():
-        yield _sse("error", {"message": message})
-
-    return StreamingResponse(gen(), media_type="text/event-stream", headers=_SSE_HEADERS)
-
-
-async def _follow(job, index=0):
-    """Stream a job's events from `index`, then keep following until it finishes."""
-    loop = asyncio.get_running_loop()
-    while True:
-        events, done = await loop.run_in_executor(None, job.wait_from, index, 10.0)
-        for event, data in events:
-            yield _sse(event, data)
-        index += len(events)
-        if done and not events:
-            return
-        if not events:
-            yield _sse("ping", {})
-
-
-_SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
-
-
-def _produce(topic, owner, mode):
-    """Yield (event, data) for one run; executed in a worker thread."""
-    try:
-        run_t0 = time.time()
-        fb0 = _llm.fallback_count()
-        acc = telemetry.new_acc()
-        for node_name, snapshot in agent_run(topic, owner, mode):
-            telemetry.observe(acc, node_name, snapshot)
-            payload = {"node": node_name}
-            if node_name == "planner":
-                payload["plan"] = snapshot.get("plan", [])
-            elif node_name == "research":
-                trace = snapshot.get("trace", [])
-                if trace:
-                    payload["message"] = trace[-1]["message"]
-            elif node_name == "reflect":
-                payload["decision"] = snapshot.get("decision", "")
-            elif node_name == "synthesize":
-                payload["report"] = snapshot.get("final_report", "")
-                payload["sources"] = snapshot.get("all_sources", [])
-                payload["grounding"] = snapshot.get("grounding", {})
-                payload["notes"] = snapshot.get("trail", [])
-                payload["claims"] = snapshot.get("claims", {})
-            yield "node", payload
-        telemetry.record_run(acc, time.time() - run_t0, _llm.fallback_count() - fb0)
-        yield "done", {}
-    except Exception as exc:
-        log.error("Agent run failed: %s", exc, exc_info=True)
-        telemetry.record_error()
-        yield "error", {"message": "An error occurred during research. Please try again in a moment."}
-
-
-def _error_stream(message):
-    async def gen():
-        yield _sse("error", {"message": message})
-
-    return StreamingResponse(gen(), media_type="text/event-stream", headers=_SSE_HEADERS)
-
-
-async def _follow(job, index=0):
-    """Stream a job's events from `index`, then keep following until it finishes."""
-    loop = asyncio.get_running_loop()
-    while True:
-        events, done = await loop.run_in_executor(None, job.wait_from, index, 10.0)
-        for event, data in events:
-            yield _sse(event, data)
-        index += len(events)
-        if done and not events:
-            return
-        if not events:
-            yield _sse("ping", {})
 
 
 _SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
