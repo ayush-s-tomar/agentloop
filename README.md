@@ -279,6 +279,10 @@ Reproduce with `python evals/run_eval.py --n 10` (spends API quota).
 
 ---
 
+**Prompt follow-up.** Requiring a citation on every Key Findings bullet moved support from 2.30 to 2.44 (9 judged runs, evals/compare_support.json), which is within noise. Claim-level checking against source pages is the next real step.
+
+---
+
 ## Known limitations
 
 - **Ephemeral memory on Render's free tier** — the SQLite long-term memory resets on redeploy/restart, since the filesystem isn't persistent. Long-term memory works correctly within a session/uptime window, but won't survive a cold restart. Swapping in a hosted Postgres (e.g. Supabase) fixes this — see [What I'd add next](#what-id-add-next).
