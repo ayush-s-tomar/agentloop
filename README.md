@@ -89,15 +89,20 @@ agentloop/
 │   ├── graph.py         LangGraph StateGraph: nodes + conditional routing
 │   ├── llm.py           LLM wrapper: plain completions + tool-calling loop
 │   ├── grounding.py     Checks that report figures also appear in the research notes
-│   └── tools.py         web_search tool (Tavily) + OpenAI-compatible schema
+│   ├── tools.py         web_search + fetch_page tools, search cache
+│   ├── sources.py       Domain-tier ranking of search hits
+│   ├── jobs.py          Background runs that clients can reconnect to
+│   └── telemetry.py     In-memory run stats behind /api/stats
 ├── memory/
-│   └── store.py         SQLite long-term memory (save, recall, clear past sessions)
+│   ├── store.py         SQLite long-term memory (per-browser, optional Postgres)
+│   ├── pg_store.py      Optional Postgres history backend
+│   └── feedback.py      Thumbs up/down per saved report
 ├── tracer/
 │   ├── trace.py         @traced decorator: latency, tokens, estimated cost per node
 │   └── db.py            Optional Postgres (Supabase) trace storage; no-op when unset
 ├── static/
 │   └── index.html      Frontend — input, live trace, report renderer, session history
-├── evals/               run_eval.py (10-topic harness) and results.json
+├── evals/               run_eval.py, compare.py (vs baseline + LLM judge), ab_fetch.py, report.py, result files
 ├── tests/               Unit tests (routing, JSON parsing, grounding; no network)
 ├── docs/                README images and demo GIF
 ├── .github/workflows/
@@ -176,7 +181,7 @@ AgentLoop is aimed at quick, sourced briefs on regulation and markets, such as w
 
 ## Quick mode
 
-The UI has a Deep/Quick selector (API field `mode`, default `deep`). Quick plans at most 2 sub-questions and skips the reflect step, trading depth for speed. Its quality and timing have not been measured yet; use `python evals/compare.py --mode quick` to measure it against the baseline.
+The UI has a Deep/Quick selector (API field `mode`, default `deep`). Quick plans at most 2 sub-questions and skips the reflect step, trading depth for speed. On a single 3-topic comparison it took a median of 18 s against 44 s for Deep with similar judged scores (11.3 vs 11.4 out of 15), which is too small a sample to conclude from.
 
 ## Feedback
 
@@ -239,15 +244,17 @@ Every claim above traces to a page the agent retrieved from a live web search du
 | Metric (10 topics, 1 run each) | Result |
 |---|---|
 | Runs completed | 10 / 10 |
-| Median time per run | 53 s (Groq free tier, with rate-limit retries) |
-| Mean questions researched | 7.1 |
-| Mean sources listed | 16.7 |
+| Median time per run | 48 s (Groq free tier, with rate-limit retries) |
+| Mean questions researched | 6.9 |
+| Mean sources listed | 16.6 |
 | Runs where reflect added follow-ups | 10 / 10 |
-| Report figures found in research notes | 85.7% (78 of 91) |
+| Report figures found in research notes | 98.0% (96 of 98) |
 
 **What the eval caught.** An earlier run of the same harness had the reflect step fail silently in 4 of 10 runs and the planner fall back once, because the JSON replies were cut off by small `max_tokens` limits (250 and 300). After raising both to 800, a rerun had 0 reflect failures and 0 planner failures. That earlier run also scored 90.7% of figures found in notes (68 of 75). The two grounding numbers are not directly comparable: reflect now runs every time, so reports draw on more notes and more figures get checked.
 
 **Efficiency changes.** After the first 10-topic run (72 s median, 8.0 questions, 83.1% of figures in notes), I added skipping of sub-questions that overlap heavily (word-level Jaccard >= 0.6) with ones already researched, a one-hour cache for identical search queries, and a configurable `TAVILY_DEPTH`. The table above is the rerun with those changes. Groq rate-limit waits vary between runs, so part of the time gain may be noise. One topic (quantum error correction) accounts for 8 of the 13 figures not found in notes.
+
+**Latest run.** The table is the most recent 10-topic run (after numbered citations and source ranking). Earlier runs: 72 s / 83.1%, then 53 s / 85.7%. The jump to 98% most likely comes from the citation changes (citation markers are no longer counted as figures), not a better model.
 
 **Caveats.**
 - Small sample: 10 topics, one run each. Treat the numbers as indicative, not statistically meaningful.
