@@ -171,6 +171,10 @@ This repo includes a `render.yaml` Blueprint (Render dashboard > New > Blueprint
 
 ---
 
+## Optional action gate (PrivateVault)
+
+`agent/gate.py` can check a tool call with a PrivateVault decision layer before `fetch_page` runs, so an action can be approved or blocked first. It is optional and does nothing unless configured (see the settings at the top of `agent/gate.py`). `fetch_page` is a read-only tool, so this demonstrates the integration pattern rather than a high-risk control. Tests are in `tests/test_gate.py` and need no network.
+
 ## Source ranking
 
 Before the top 3 hits per question are kept, `agent/sources.py` adjusts each hit's Tavily score by a domain tier: primary (government, education, standards bodies, major journals) +0.15, reputable news and reference +0.05, unlisted domains 0, and low-quality user-content sites (Medium, Substack, Quora, Reddit and similar) -0.2. The tier lists are my own judgement, not a measured credibility score, and a primary domain can still host a weak page. Unlisted domains are treated as neutral.

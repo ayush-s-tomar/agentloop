@@ -10,6 +10,7 @@
 - fetch_page second tool, domain-tier source ranking, Groq model fallback
 - Per-browser history, optional Postgres backend, thumbs feedback, Quick mode, /api/stats telemetry
 - Light/dark theme, mobile layout, print and copy buttons
+- Optional PrivateVault action gate for fetch_page, resumable runs, prompt-level citation requirement
 
 Not yet measured: Quick mode, fetch_page, Postgres persistence.
 Finding: on 5 topics x 2 runs the loop ties a one-search baseline on judged quality.
