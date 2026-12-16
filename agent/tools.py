@@ -99,6 +99,12 @@ def web_search(query: str, max_results: int = 5) -> List[Dict[str, str]]:
 
 def fetch_page(url: str, max_chars: int = 3000) -> str:
     """Second tool: read the full text of one page. Returns "" on any failure."""
+    from agent import gate
+
+    if gate.enabled() and gate.is_private_url(url):
+        return ""  # never fetch internal or non-http(s) addresses
+    if not gate.permitted("web.fetch_page", {"url": url}):
+        return ""  # not explicitly allowed by the action gate
     try:
         resp = _get_client().extract(urls=[url])
         items = resp.get("results") or []
@@ -109,7 +115,7 @@ def fetch_page(url: str, max_chars: int = 3000) -> str:
         return ""
 
 
-# OpenAI-compatible tool schema — Groq's chat completions API speaks this format.
+# OpenAI-compatible tool schema â€” Groq's chat completions API speaks this format.
 WEB_SEARCH_TOOL_SCHEMA = {
     "type": "function",
     "function": {
