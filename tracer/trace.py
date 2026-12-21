@@ -12,6 +12,10 @@ from tracer.db import init_db, insert_trace, new_run_id
 COST_PER_1M_TOKENS = {
     "llama-3.3-70b-versatile": {"input": 0.59, "output": 0.79},
     "llama-3.1-8b-instant": {"input": 0.05, "output": 0.08},
+    "openai/gpt-oss-20b": {"input": 0.17, "output": 0.36},
+    "openai/gpt-oss-120b": {"input": 0.33, "output": 0.71},
+    "gpt-oss-20b": {"input": 0.17, "output": 0.36},
+    "gpt-oss-120b": {"input": 0.33, "output": 0.71},
     "default": {"input": 0.50, "output": 0.70},
 }
 
