@@ -35,7 +35,7 @@ from agent import llm, tools
 from memory import store
 from tracer.trace import traced, set_run_context
 from agent.grounding import check_report, check_claims
-from agent.sources import adjusted_score
+from agent.sources import adjusted_score, relevance_filter
 
 log = logging.getLogger(__name__)
 
@@ -165,7 +165,12 @@ def research_node(state: AgentState) -> dict:
 
     try:
         if llm.should_search(question):
-            results = _relevant(tools.web_search(question))
+            hits = relevance_filter(
+                tools.web_search(question),
+                question,
+                state.get("topic", ""),
+            )
+            results = _relevant(hits)
             sources = [r["url"] for r in results if r.get("url")]
             if results and os.environ.get("FETCH_PAGES", "1") != "0" and len(results[0].get("content", "")) < 400:
                 page = tools.fetch_page(results[0]["url"])

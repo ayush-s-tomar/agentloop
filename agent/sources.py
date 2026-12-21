@@ -1,4 +1,5 @@
 """Transparent domain-quality rules for ranking search hits. Judgement, not measurement: edit freely."""
+import re
 from urllib.parse import urlparse
 
 PRIMARY_SUFFIXES = (".gov", ".edu", ".int", ".mil", ".gov.uk", ".ac.uk", ".europa.eu")
@@ -17,6 +18,15 @@ LOW_DOMAINS = {
 }
 
 BONUS = {"primary": 0.15, "reputable": 0.05, "general": 0.0, "low": -0.2}
+
+STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "been", "but", "by", "for",
+    "from", "how", "in", "is", "it", "its", "of", "on", "or", "that", "the",
+    "their", "this", "to", "was", "were", "what", "when", "where", "which",
+    "who", "why", "with", "would",
+}
+
+_WORDS = re.compile(r"[a-z0-9]+")
 
 
 def _host(url):
@@ -51,3 +61,30 @@ def adjusted_score(hit):
     if score is None:
         return None
     return score + BONUS[tier(hit.get("url", ""))]
+
+
+def _meaningful_words(text):
+    return {
+        word
+        for word in _WORDS.findall((text or "").lower())
+        if len(word) > 1 and word not in STOPWORDS
+    }
+
+
+def relevance_filter(hits, question, topic):
+    """Drop hits with no whole-word keyword overlap with the question or topic."""
+    if not hits:
+        return []
+
+    expected = _meaningful_words(question) | _meaningful_words(topic)
+    kept = []
+    for hit in hits:
+        page_words = _meaningful_words(hit.get("title", "")) | _meaningful_words(
+            hit.get("content", "")
+        )
+        if expected & page_words:
+            kept.append(hit)
+
+    if kept:
+        return kept
+    return [max(hits, key=lambda hit: hit.get("score") or 0)]

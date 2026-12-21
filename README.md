@@ -179,6 +179,8 @@ This repo includes a `render.yaml` Blueprint (Render dashboard > New > Blueprint
 
 Before the top 3 hits per question are kept, `agent/sources.py` adjusts each hit's Tavily score by a domain tier: primary (government, education, standards bodies, major journals) +0.15, reputable news and reference +0.05, unlisted domains 0, and low-quality user-content sites (Medium, Substack, Quora, Reddit and similar) -0.2. The tier lists are my own judgement, not a measured credibility score, and a primary domain can still host a weak page. Unlisted domains are treated as neutral.
 
+Before domain-tier ranking, a lightweight keyword relevance filter removes hits that share no meaningful whole-word overlap with the sub-question or overall topic, while preserving the single highest-scoring hit if every hit appears off-topic.
+
 ## Intended use and user testing
 
 AgentLoop is aimed at quick, sourced briefs on regulation and markets, such as what a rule means for a small company. It has not yet been tested with outside users. `docs/USER_TESTING.md` holds the outreach message, a 10-minute session script and a log; findings will be added here once real sessions are done.
@@ -244,6 +246,8 @@ Every claim above traces to a page the agent retrieved from a live web search du
 ## Evaluation
 
 `evals/run_eval.py` runs the real agent (live Groq and Tavily calls) on 10 fixed topics, one run each, and records completion, time, questions, sources, reflect loops, and how many figures in the report also appear in the agent's research notes. Raw results are in `evals/results.json`.
+
+The evaluation numbers below predate the keyword relevance filter added to search result processing.
 
 | Metric (10 topics, 1 run each) | Result |
 |---|---|
