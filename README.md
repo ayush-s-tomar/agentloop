@@ -205,7 +205,7 @@ The public demo spends real API quota, so `/api/run` rejects topics over 200 cha
 
 ## Tracing (optional)
 
-The planner, research, reflect and synthesize nodes are wrapped in `@traced`, which records latency, token counts and an estimated cost per step to Postgres. It turns on only when `SUPABASE_DB_HOST`, `SUPABASE_DB_USER` and `SUPABASE_DB_PASSWORD` are set; otherwise every call is a no-op, so a missing database never breaks a run. `render.yaml` does not enable it; the hosted demo enables it through dashboard environment variables. Cost figures are estimates from a small rate table in `tracer/trace.py` that predates the gpt-oss models, so treat them as approximate.
+The planner, research, reflect and synthesize nodes are wrapped in `@traced`, which records latency, token counts and an estimated cost per step to Postgres. It turns on only when `SUPABASE_DB_HOST`, `SUPABASE_DB_USER` and `SUPABASE_DB_PASSWORD` are set; otherwise every call is a no-op, so a missing database never breaks a run. `render.yaml` does not enable it; the hosted demo enables it through dashboard environment variables. Cost figures use Groq model rates in `tracer/trace.py`, plus the default estimate for any model not listed, so treat them as approximate.
 
 ## CI
 
@@ -301,7 +301,7 @@ Reproduce with `python evals/run_eval.py --n 10` (spends API quota).
 - **Per-browser, not authenticated history** - sessions are tied to a random ID kept in the visitor's browser, so visitors do not see or clear each other's history. This is isolation, not a login: anyone holding the ID can read that history, and clearing browser storage loses access. By default memory is SQLite and resets on Render restarts; set `HISTORY_BACKEND=postgres` (with the `SUPABASE_DB_*` variables) to keep history in Postgres instead, falling back to SQLite if the database is unreachable.
 - **Sources are search hits, not citations** - the Sources list and the per-question "Research trail" show the top-scoring search results for each question (up to 3), not only the pages the report relies on. Weak matches can still appear, so check figures against the links.
 - **Two tools, simple policy** - the agent has `web_search` and `fetch_page`. It fetches the top result's full page only when that result's snippet is under 400 characters (one fetch per question, falls back to the snippet on error, `FETCH_PAGES=0` disables it). The choice is a fixed rule, not an LLM decision, and the eval has not been rerun with it.
-- **No source-quality filtering** — the pipeline has no source-credibility step, so the agent can cite a secondary blog as readily as a primary source, and a statistic can be re-scoped in transit (see the 30% figure in [Example output](#example-output)).
+- **Domain-tier ranking only** — sources receive a domain-tier adjustment (primary, reputable, neutral or low-quality), but the pipeline performs no per-page credibility check. It can still cite weak or misleading content from an otherwise well-ranked domain, and a statistic can be re-scoped in transit (see the 30% figure in [Example output](#example-output)).
 
 ---
 
