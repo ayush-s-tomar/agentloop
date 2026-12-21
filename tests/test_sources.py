@@ -1,7 +1,7 @@
 import pytest
 
 from agent.graph import _relevant
-from agent.sources import adjusted_score, tier
+from agent.sources import adjusted_score, relevance_filter, tier
 
 
 @pytest.mark.parametrize("url,expected", [
@@ -46,3 +46,53 @@ def test_floor_keeps_two_sources_even_if_all_low():
     hits = [{"url": "https://medium.com/a", "score": 0.4}, {"url": "https://quora.com/b", "score": 0.3},
             {"url": "https://reddit.com/c", "score": 0.2}]
     assert len(_relevant(hits)) == 2
+
+
+def test_relevance_filter_drops_off_topic_hit():
+    hits = [
+        {
+            "title": "Understanding Sharia law",
+            "content": "Islamic law governs marriage and inheritance.",
+            "url": "https://example.org/sharia",
+            "score": 0.9,
+        },
+        {
+            "title": "EU AI Act compliance requirements",
+            "content": "Organizations must assess AI Act compliance obligations.",
+            "url": "https://eur-lex.europa.eu/ai-act",
+            "score": 0.8,
+        },
+    ]
+    kept = relevance_filter(
+        hits,
+        "What are EU AI Act compliance requirements?",
+        "EU AI Act",
+    )
+    assert kept == [hits[1]]
+
+
+def test_relevance_filter_keeps_on_topic_hit():
+    hit = {
+        "title": "EU AI Act compliance requirements",
+        "content": "Organizations must assess AI Act compliance obligations.",
+        "url": "https://eur-lex.europa.eu/ai-act",
+        "score": 0.8,
+    }
+    assert relevance_filter(
+        [hit],
+        "What are EU AI Act compliance requirements?",
+        "EU AI Act",
+    ) == [hit]
+
+
+def test_relevance_filter_one_hit_always_survives():
+    hits = [
+        {"title": "Lower result", "content": "Unrelated page", "url": "https://example.org/a", "score": 0.4},
+        {"title": "Best unrelated result", "content": "No matching keywords", "url": "https://example.org/b", "score": 0.9},
+    ]
+    kept = relevance_filter(hits, "EU AI Act compliance", "EU AI Act")
+    assert kept == [hits[1]]
+
+
+def test_relevance_filter_empty_list():
+    assert relevance_filter([], "EU AI Act compliance", "EU AI Act") == []
