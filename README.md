@@ -15,8 +15,6 @@ Most AI projects are input → output. AgentLoop is different — it plans, sear
 
 🔗 **[Live Demo](https://agentloop.onrender.com/)** · 📦 **[Source](https://github.com/ayush-s-tomar/agentloop)**
 
-![AgentLoop hero](docs/agentloop_readme_hero.png)
-
 **Report output:**
 
 ![AgentLoop demo screenshot - rendered research report](docs/agentloop_demo_screenshot.png)
