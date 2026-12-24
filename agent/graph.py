@@ -73,7 +73,7 @@ def recall_node(state: AgentState) -> dict:
     }
 
 
-@traced(step_name="planner", model="llama-3.1-8b-instant")
+@traced(step_name="planner", model="openai/gpt-oss-120b")
 def planner_node(state: AgentState) -> dict:
     llm.reset_usage()
     max_q = int(os.environ.get("MAX_SUBQUESTIONS", "4"))
@@ -141,7 +141,7 @@ def _relevant(results, min_score=0.5, keep=3, floor=2):
     return (strong if len(strong) >= floor else hits[:floor])[:keep]
 
 
-@traced(step_name="research", model="llama-3.1-8b-instant")
+@traced(step_name="research", model="openai/gpt-oss-20b")
 def research_node(state: AgentState) -> dict:
     llm.reset_usage()
     plan = list(state.get("plan", []))
@@ -206,7 +206,7 @@ def route_after_research(state: AgentState) -> str:
     return "research" if state.get("plan") else "reflect"
 
 
-@traced(step_name="reflect", model="llama-3.1-8b-instant")
+@traced(step_name="reflect", model="openai/gpt-oss-120b")
 def reflect_node(state: AgentState) -> dict:
     llm.reset_usage()
     iterations = state.get("reflect_iterations", 0)
@@ -251,7 +251,7 @@ def route_after_reflect(state: AgentState) -> str:
     return "research" if state.get("decision") == "more_research" else "synthesize"
 
 
-@traced(step_name="synthesize", model="llama-3.1-8b-instant")
+@traced(step_name="synthesize", model="openai/gpt-oss-120b")
 def synthesize_node(state: AgentState) -> dict:
     llm.reset_usage()
     notes = state.get("notes", [])
